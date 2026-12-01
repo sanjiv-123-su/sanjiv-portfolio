@@ -8,10 +8,10 @@ import { FootballBanner } from "@/components/football/FootballBanner";
 import { GitHubIcon, LinkedInIcon, TwitterIcon } from "@/components/icons";
 
 const HEADLINE_TITLES = [
-  "Software Engineer",
+
   "Full Stack Developer",
   "Data Analyst",
-  "Python & FastAPI Builder",
+  
 ];
 
 export function Hero({ onOpenPalette }: { onOpenPalette?: () => void }) {

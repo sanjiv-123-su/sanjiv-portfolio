@@ -22,6 +22,7 @@ export function Contact() {
   const [errors, setErrors] = useState<{ name?: string; email?: string; message?: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const validate = () => {
@@ -43,18 +44,56 @@ export function Contact() {
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
 
     setIsSubmitting(true);
-    setTimeout(() => {
+    setErrorMessage(null);
+
+    const accessKey = site.web3formsKey || import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
+
+    if (!accessKey) {
       setIsSubmitting(false);
-      setSubmitted(true);
-      setForm({ name: "", email: "", message: "" });
-      setErrors({});
-      setTimeout(() => setSubmitted(false), 5000);
-    }, 700);
+      setErrorMessage(
+        "Web3Forms access key is not configured yet. Add your key to .env (VITE_WEB3FORMS_ACCESS_KEY) or email directly at " + site.email
+      );
+      return;
+    }
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          name: form.name.trim(),
+          email: form.email.trim(),
+          message: form.message.trim(),
+          subject: `Portfolio message from ${form.name.trim()}`,
+          from_name: "Sanjiv Chandra Portfolio",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setSubmitted(true);
+        setForm({ name: "", email: "", message: "" });
+        setErrors({});
+        setTimeout(() => setSubmitted(false), 8000);
+      } else {
+        setErrorMessage(data.message || "Failed to send message. Please email directly at " + site.email);
+      }
+    } catch (err) {
+      console.error("Web3Forms submission error:", err);
+      setErrorMessage("Network connection error. Please try again or email directly at " + site.email);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCopyEmail = async (e: React.MouseEvent) => {
@@ -283,6 +322,11 @@ export function Contact() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                {errorMessage && (
+                  <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-[12px] text-rose-300">
+                    {errorMessage}
+                  </div>
+                )}
                 <div>
                   <label htmlFor="name" className="block text-[11.5px] font-mono text-[var(--muted)] mb-1">
                     Your Name <span className="text-rose-400">*</span>

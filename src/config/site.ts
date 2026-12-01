@@ -91,6 +91,7 @@ export const site = {
 
   email: "sanjivchandra01@gmail.com",
   phone: "+91 7004596762",
+  web3formsKey: (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string) || "",
 
   greeting: "Hey, I'm Sanjiv",
 
